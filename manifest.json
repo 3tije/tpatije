@@ -1,0 +1,9 @@
+{
+  "name": "Tes Kesiapan Kampus Tije",
+  "short_name": "Kampus Tije",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F8FC",
+  "theme_color": "#143D72",
+  "description": "Latihan kesiapan kampus untuk target PKN STAN dan UNY."
+}
