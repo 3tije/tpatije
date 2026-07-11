@@ -96,12 +96,12 @@ textarea{min-height:150px;resize:vertical}
     <div class="formGrid">
       <div><label>Target latihan</label><select id="target"><option>STAN</option><option>UNY</option><option>CAMPURAN</option></select></div>
       <div><label>Kategori</label><select id="category"></select></div>
-      <div><label>Jumlah soal</label><select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+      <div><label>Jumlah soal</label><select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>50</option><option>100</option></select></div>
       <div><label>Tingkat kesulitan</label><select id="difficulty"><option>Mudah</option><option selected>Campuran</option><option>Sedang</option><option>Sulit</option></select></div>
       <div><label>Mode</label><select id="mode"><option value="practice">Latihan + pembahasan</option><option value="simulation">Simulasi tes</option></select></div>
       <div><label>Waktu per soal</label><select id="timePerQ"><option value="45">45 detik</option><option value="60" selected>60 detik</option><option value="90">90 detik</option><option value="120">120 detik</option></select></div>
     </div>
-    <div class="notice" style="margin-top:14px">Soal dibuat secara dinamis dari pola dan bank konsep Tije. Ini adalah sarana latihan mandiri, bukan soal resmi atau prediksi pasti seleksi.</div>
+    <div class="notice" style="margin-top:14px"><b>Bank Soal Tije v2: 1.200 soal.</b> Paket dipilih dinamis berdasarkan target dan kategori. Ini adalah sarana latihan mandiri, bukan soal resmi atau prediksi pasti seleksi.</div>
     <button class="primary" style="width:100%;margin-top:15px" onclick="startGeneratedTest()">Buat Paket & Mulai</button>
   </div>
 </section>
@@ -146,6 +146,7 @@ textarea{min-height:150px;resize:vertical}
 </div></nav>
 </div>
 
+<script src="questions.js"></script>
 <script>
 const categoryMap={
  STAN:["Campuran STAN","Penalaran Numerik","Penalaran Logis","Verbal dan Analitik","Ketelitian"],
@@ -213,6 +214,19 @@ function generateQuestion(cat,diff){
  let pools=cat.includes("STAN")?[numericQuestion,logicQuestion,()=>bankQ(verbalBank)]:cat.includes("UNY")?[numericQuestion,logicQuestion,()=>bankQ(indoBank),()=>bankQ(engBank)]:[numericQuestion,logicQuestion,()=>bankQ(indoBank),()=>bankQ(engBank),()=>bankQ(verbalBank)];
  return pick(pools)(diff);
 }
+
+function generateQuestion(cat,diff){
+  const bank=window.TIJE_BANK||[];
+  let cats;
+  if(cat.includes("STAN")) cats=["Penalaran Numerik","Penalaran Logis","Verbal dan Analitik","Ketelitian"];
+  else if(cat.includes("UNY")) cats=["Penalaran Umum","Literasi Indonesia","Literasi Inggris","Penalaran Matematika"];
+  else if(cat==="Semua Kategori") cats=[...new Set(bank.map(q=>q.cat))];
+  else cats=[cat];
+  const pool=bank.filter(q=>cats.includes(q.cat));
+  if(!pool.length) return bank[Math.floor(Math.random()*bank.length)];
+  return JSON.parse(JSON.stringify(pool[Math.floor(Math.random()*pool.length)]));
+}
+
 function startGeneratedTest(){
  const count=+$("count").value,diff=$("difficulty").value,cat=$("category").value;
  state={questions:Array.from({length:count},()=>generateQuestion(cat,diff==="Campuran"?pick(["Mudah","Sedang","Sulit"]):diff)),answers:Array(count).fill(null),flags:Array(count).fill(false),index:0,timeLeft:count*(+$("timePerQ").value),timer:null,mode:$("mode").value,target:$("target").value,startedAt:Date.now()};
